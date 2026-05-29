@@ -1,32 +1,25 @@
 #!/usr/bin/env bash
-# Инициализация проекта «с нуля»: окружение + зависимости + данные + индексы.
-# Использование:  ./setup.sh
+# Инициализация «с нуля»: окружение + пакет + данные OSM + индексы.
+# Использование:  ./setup.sh [city]   (по умолчанию almaty)
 set -euo pipefail
-
 cd "$(dirname "$0")"
 
-PY=python3
+CITY="${1:-almaty}"
 VENV=.venv
 
-echo "==> 1/4  Виртуальное окружение"
-if [ ! -d "$VENV" ]; then
-  "$PY" -m venv "$VENV"
-fi
-# shellcheck disable=SC1091
+echo "==> 1/3  Окружение и пакет"
+[ -d "$VENV" ] || python3 -m venv "$VENV"
 "$VENV/bin/python" -m pip install --quiet --upgrade pip
-"$VENV/bin/python" -m pip install --quiet -r requirements.txt
+"$VENV/bin/python" -m pip install --quiet -e ".[dev]"
 
-echo "==> 2/4  Загрузка улиц из OpenStreetMap"
-"$VENV/bin/python" download.py
+echo "==> 2/3  Выгрузка данных OSM ($CITY)"
+"$VENV/bin/python" -m nukte.data_fetch "$CITY"
 
-echo "==> 3/4  Загрузка POI (мест) из OpenStreetMap"
-"$VENV/bin/python" download_pois.py
-
-echo "==> 4/4  Построение индексов"
-"$VENV/bin/python" build_index.py
-"$VENV/bin/python" build_pois.py
+echo "==> 3/3  Построение индексов"
+"$VENV/bin/python" -m nukte.build "$CITY"
 
 echo
 echo "Готово. Примеры:"
-echo "  $VENV/bin/python cli.py \"Абая\" \"Достык\""
-echo "  $VENV/bin/python place_cli.py \"Макатаева\" \"Мега\""
+echo "  $VENV/bin/nukte locate \"на углу Абая и Розыбакиева\""
+echo "  $VENV/bin/nukte place \"Макатаева\" \"Мега\""
+echo "  $VENV/bin/pytest -q"

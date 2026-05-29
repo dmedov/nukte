@@ -1,9 +1,4 @@
-"""Транслитерация в общий латинский ключ для матчинга POI.
-
-Названия мест в OSM Алматы — вперемешку латиница (бренды: MEGA, Esentai)
-и кириллица/казахский (Көк Базар). Приводим и запрос, и имена POI к одному
-латинскому ключу, тогда 'мега' == 'MEGA', 'көк базар' == 'Kok Bazar'.
-"""
+"""Транслитерация в общий латинский ключ для матчинга (мега<->MEGA)."""
 import re
 
 _CYR2LAT = {
@@ -23,12 +18,7 @@ def to_latin_key(s: str) -> str:
     if not s:
         return ""
     s = s.lower()
-    out = []
-    for ch in s:
-        if ch in _CYR2LAT:
-            out.append(_CYR2LAT[ch])
-        else:
-            out.append(ch)
+    out = [(_CYR2LAT[ch] if ch in _CYR2LAT else ch) for ch in s]
     s = "".join(out)
     s = re.sub(r"[^a-z0-9]+", " ", s)
     return re.sub(r"\s+", " ", s).strip()

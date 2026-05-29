@@ -1,5 +1,12 @@
 .venv/
 __pycache__/
 *.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Данные OSM (ODbL) — не распространяем, выкачиваются скриптами.
+# JSON локализации (renames/aliases) — НЕ data-слепок, их коммитим.
 data/*.geojson
 data/*.pkl
